@@ -52,6 +52,7 @@ import org.mozilla.fenix.browser.browsingmode.BrowsingMode.Normal
 import org.mozilla.fenix.browser.browsingmode.BrowsingMode.Private
 import org.mozilla.fenix.components.toolbar.ToolbarPosition
 import org.mozilla.fenix.databinding.TabPreviewBinding
+import org.mozilla.fenix.dejavu.browser.DejavuToolbar
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.isTallWindow
 import org.mozilla.fenix.ext.isWideWindow
@@ -392,6 +393,12 @@ constructor(
         }
 
     private fun bindToolbar() {
+        // Dejavu: its own bars stay where they are while the page beside slides in, so the preview shows the page
+        // alone, without Firefox's toolbar and navigation bar.
+        if (DejavuToolbar.enabled) {
+            mockToolbarView = binding.composableTopToolbar
+            return
+        }
         buildBottomComposableToolbar()
         mockToolbarView = buildTopComposableToolbar()
     }
