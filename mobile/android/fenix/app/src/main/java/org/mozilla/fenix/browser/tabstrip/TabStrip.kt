@@ -362,10 +362,13 @@ private fun TabsList(
                 items = state.tabs,
                 key = { _, item -> item.id },
             ) { index, itemState ->
+                // Dejavu: a closed tab, or every tab of the place the bar showed before, goes at once. Fading out,
+                // such tabs could stay drawn under the bar's tabs, where taps went through them to the tabs below.
                 ReorderableDragItemContainer(
                     state = reorderState,
                     key = itemState.id,
                     position = index,
+                    fadesOutWhenRemoved = false,
                 ) {
                     TabItem(
                         state = itemState,
@@ -374,7 +377,6 @@ private fun TabsList(
                         backgroundColors = tabItemBackgroundColors,
                         modifier =
                             Modifier.padding(end = spaceBetweenTabs)
-                                .animateItem()
                                 .width(tabWidth)
                                 .thenConditional(
                                     modifier = Modifier.semantics { traversalIndex = -1f },
