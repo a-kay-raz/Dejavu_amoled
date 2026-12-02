@@ -44,6 +44,7 @@ import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.isTallWindow
 import org.mozilla.fenix.ext.isWideWindow
+import org.mozilla.fenix.ext.nav
 import org.mozilla.fenix.ext.requireComponents
 import org.mozilla.fenix.ext.showToolbar
 import org.mozilla.fenix.settings.settingssearch.PreferenceFileInformation.DejavuBarsPreferences
@@ -61,6 +62,8 @@ open class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPadde
     private lateinit var radioDarkestTheme: RadioButtonPreference
     private lateinit var radioAutoBatteryTheme: RadioButtonPreference
     private lateinit var radioFollowDeviceTheme: RadioButtonPreference
+    private lateinit var radioHomepageSearchMiddle: RadioButtonPreference
+    private lateinit var radioHomepageSearchTop: RadioButtonPreference
     private val args by navArgs<CustomizationFragmentArgs>()
 
     /**
@@ -177,12 +180,15 @@ open class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPadde
             setupMoreMenuEditButton()
             return
         }
+        bindHomepageSearchPosition()
         setupToolbarCategory()
+        updateHomepageSearchPositionVisibility()
         setupTabStripDisplayCategory()
         setupTabStripLocationCategory()
         // Dejavu: the tab sidebar replaces the tab bar, so the toolbar and its shortcut follow it.
         setupTabSidebarCategory(onSidebarChanged = ::onTabSidebarChanged)
         setupToolbarLayout()
+        setupMenuCategory()
         updateToolbarShortcut()
         setupBarsCategory()
         setupHomeSearchCategory()
@@ -435,6 +441,7 @@ open class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPadde
             ToolbarSettings.changedPosition.record(ToolbarSettings.ChangedPositionExtra(Position.TOP.name))
 
             updateToolbarLayoutIcons()
+            updateHomepageSearchPositionVisibility()
         }
 
         val bottomPreference = requirePreference<RadioButtonPreference>(R.string.pref_key_toolbar_bottom)
@@ -442,6 +449,7 @@ open class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPadde
             ToolbarSettings.changedPosition.record(ToolbarSettings.ChangedPositionExtra(Position.BOTTOM.name))
 
             updateToolbarLayoutIcons()
+            updateHomepageSearchPositionVisibility()
         }
 
         val toolbarPosition = requireComponents.settings.toolbarPosition
@@ -449,6 +457,26 @@ open class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPadde
         bottomPreference.setCheckedWithoutClickListener(toolbarPosition == ToolbarPosition.BOTTOM)
 
         addToRadioGroup(topPreference, bottomPreference)
+    }
+
+    private fun bindHomepageSearchPosition() {
+        radioHomepageSearchMiddle = requirePreference(R.string.pref_key_enable_homepage_searchbar2)
+        radioHomepageSearchTop = requirePreference(R.string.pref_key_homepage_search_location_top)
+
+        val middleSearchEnabled = requireComponents.settings.enableHomepageSearchBar
+        radioHomepageSearchMiddle.setCheckedWithoutClickListener(middleSearchEnabled)
+        radioHomepageSearchTop.setCheckedWithoutClickListener(!middleSearchEnabled)
+
+        addToRadioGroup(radioHomepageSearchMiddle, radioHomepageSearchTop)
+    }
+
+    private fun updateHomepageSearchPositionVisibility() {
+        val settings = requireComponents.settings
+        val isVisible = settings.enableHomepageCustomization && settings.toolbarPosition == ToolbarPosition.TOP
+
+        requirePreference<Preference>(R.string.pref_key_homepage_search_location_header).isVisible = isVisible
+        radioHomepageSearchMiddle.isVisible = isVisible
+        radioHomepageSearchTop.isVisible = isVisible
     }
 
     private fun setupTabStripDisplayCategory() {
@@ -561,6 +589,11 @@ open class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPadde
         }
     }
 
+    private fun setupMenuCategory() {
+        // Dejavu: Customize's "More" menu entry edits Dejavu's own menu, so Firefox's menu editor stays hidden.
+        requirePreference<PreferenceCategory>(R.string.pref_key_customization_category_menu).isVisible = false
+    }
+
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
             resources.getString(R.string.pref_key_dejavu_tab_actions) ->
@@ -577,6 +610,12 @@ open class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPadde
             }
             resources.getString(R.string.pref_key_dynamic_toolbar) -> {
                 CustomizationSettings.dynamicToolbar.set(requireComponents.settings.isDynamicToolbarEnabled)
+            }
+            resources.getString(R.string.pref_key_customize_menu) -> {
+                nav(
+                    id = R.id.customizationFragment,
+                    directions = CustomizationFragmentDirections.actionCustomizationFragmentToCustomizeMenuFragment(),
+                )
             }
         }
         return super.onPreferenceTreeClick(preference)

@@ -107,6 +107,7 @@ import mozilla.components.compose.base.text.Text
 import mozilla.components.compose.base.textfield.TextField
 import mozilla.components.compose.base.utils.BackInvokedHandler
 import mozilla.components.compose.browser.toolbar.concept.BrowserToolbarTestTags.ADDRESSBAR_SEARCH_BOX
+import mozilla.components.support.ktx.util.URLStringUtils
 import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.R
 import org.mozilla.fenix.bookmarks.BookmarksTestTag.BOOKMARK_PLACEHOLDER
@@ -377,7 +378,7 @@ private fun BookmarksSearchListContent(
             FaviconListItem(
                 label = item.title,
                 url = item.previewImageUrl,
-                description = item.url,
+                description = URLStringUtils.toLosslessDisplayUrl(item.url),
                 onClick = { onBookmarkClicked(item) },
                 modifier = Modifier.width(FirefoxTheme.layout.size.containerMaxWidth).testTag(BOOKMARK_SEARCH_ITEM),
             )
@@ -481,7 +482,7 @@ private fun BookmarksListContent(
                                 modifier = Modifier.size(24.dp),
                             ) {
                                 Icon(
-                                    painter = painterResource(iconsR.drawable.mozac_ic_ellipsis_vertical_24),
+                                    painter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
                                     contentDescription = null,
                                 )
                             }
@@ -511,7 +512,7 @@ private fun BookmarksListContent(
                     label = item.title,
                     url = item.previewImageUrl,
                     isSelected = isSelected,
-                    description = item.url,
+                    description = URLStringUtils.toLosslessDisplayUrl(item.url),
                     onClick = { dispatcher.invoke(BookmarkClicked(item)) },
                     onLongClick = { dispatcher.invoke(BookmarkLongClicked(item)) },
                     modifier =
@@ -540,7 +541,7 @@ private fun BookmarksListContent(
                             modifier = Modifier.size(24.dp),
                         ) {
                             Icon(
-                                painter = painterResource(iconsR.drawable.mozac_ic_ellipsis_vertical_24),
+                                painter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
                                 contentDescription = null,
                             )
                         }
@@ -794,7 +795,7 @@ private fun BookmarksListTopBarActionsSelections(
             contentDescription = stringResource(R.string.content_description_menu),
         ) {
             Icon(
-                painter = painterResource(iconsR.drawable.mozac_ic_ellipsis_vertical_24),
+                painter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
                 contentDescription = null,
                 tint = iconColor,
             )
@@ -845,7 +846,7 @@ private fun BookmarksListTopBarActionsFolderSelections(
             contentDescription = stringResource(R.string.content_description_menu),
         ) {
             Icon(
-                painter = painterResource(iconsR.drawable.mozac_ic_ellipsis_vertical_24),
+                painter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
                 contentDescription = null,
                 tint = iconColor,
             )
@@ -921,7 +922,7 @@ private fun BookmarksListTopBarActionsNoSelection(
                 contentDescription = stringResource(R.string.content_description_menu),
             ) {
                 Icon(
-                    painter = painterResource(iconsR.drawable.mozac_ic_ellipsis_vertical_24),
+                    painter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
@@ -1367,6 +1368,7 @@ private fun EditBookmarkScreen(store: BookmarksStore) {
 
     val bookmark = state?.bookmark ?: return
     val folder = state?.folder ?: return
+    val urlText = state?.urlText ?: return
 
     Scaffold(
         topBar = {
@@ -1383,6 +1385,7 @@ private fun EditBookmarkScreen(store: BookmarksStore) {
             Column(modifier = Modifier.width(FirefoxTheme.layout.size.containerMaxWidth)) {
                 BookmarkEditor(
                     bookmarkItem = bookmark,
+                    urlText = urlText,
                     onTitleChanged = { store.dispatch(EditBookmarkAction.TitleChanged(it)) },
                     onURLChanged = { store.dispatch(EditBookmarkAction.URLChanged(it)) },
                 )
@@ -1399,6 +1402,7 @@ private fun EditBookmarkScreen(store: BookmarksStore) {
 @Composable
 private fun BookmarkEditor(
     bookmarkItem: BookmarkItem.Bookmark,
+    urlText: String,
     onTitleChanged: (String) -> Unit,
     onURLChanged: (String) -> Unit,
 ) {
@@ -1464,7 +1468,7 @@ private fun BookmarkEditor(
             Spacer(modifier = Modifier.height(16.dp))
 
             ClearableTextField(
-                value = bookmarkItem.url,
+                value = urlText,
                 onValueChange = onURLChanged,
                 placeholder = stringResource(R.string.bookmark_url_label),
                 modifier =
