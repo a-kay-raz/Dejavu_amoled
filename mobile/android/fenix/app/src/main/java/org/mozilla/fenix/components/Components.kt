@@ -103,7 +103,6 @@ import org.mozilla.fenix.perf.AppStartReasonProvider
 import org.mozilla.fenix.perf.StartupActivityLog
 import org.mozilla.fenix.perf.StartupStateProvider
 import org.mozilla.fenix.perf.StrictModeManager
-import org.mozilla.fenix.perf.lazyMonitored
 import org.mozilla.fenix.search.VoiceSearchAIControlFeature
 import org.mozilla.fenix.settings.emailmasks.middleware.DefaultEmailMasksRepository
 import org.mozilla.fenix.settings.emailmasks.middleware.EmailMasksRepository
@@ -288,7 +287,7 @@ class Components(
     val settings by lazy { Settings(context) }
     val fenixOnboarding by lazy { FenixOnboarding(context) }
 
-    val autofillConfiguration by lazyMonitored {
+    val autofillConfiguration by lazy {
         AutofillConfiguration(
             storage = core.passwordsStorage,
             publicSuffixList = publicSuffixList,
